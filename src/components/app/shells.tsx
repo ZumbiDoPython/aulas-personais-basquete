@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { logoutProfessor } from "@/app/entrar/actions";
 import { useMock } from "@/lib/mock/provider";
 import type { Role } from "@/lib/mock/types";
 
@@ -30,7 +31,7 @@ function active(pathname: string, href: string) {
 
 export function StudentShell({ children }: { children: React.ReactNode }) {
   return (
-    <AreaShell role="student" nav={studentNav} home="/aluno" switchTo="admin" switchHref="/admin" switchLabel="Ver como professor">
+    <AreaShell role="student" nav={studentNav} home="/aluno" switchTo="admin" switchHref="/admin" switchLabel="Painel">
       {children}
     </AreaShell>
   );
@@ -38,7 +39,16 @@ export function StudentShell({ children }: { children: React.ReactNode }) {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <AreaShell role="admin" nav={adminNav} home="/admin" switchTo="student" switchHref="/aluno" switchLabel="Ver como aluna">
+    <AreaShell
+      role="admin"
+      nav={adminNav}
+      home="/admin"
+      switchTo="student"
+      switchHref="/aluno"
+      switchLabel="Ver como aluna"
+      promote
+      signOut="professor"
+    >
       {children}
     </AreaShell>
   );
@@ -51,6 +61,8 @@ function AreaShell({
   switchTo,
   switchHref,
   switchLabel,
+  promote = false,
+  signOut = "demo",
   children,
 }: {
   role: Role;
@@ -59,6 +71,8 @@ function AreaShell({
   switchTo: Role;
   switchHref: string;
   switchLabel: string;
+  promote?: boolean;
+  signOut?: "demo" | "professor";
   children: React.ReactNode;
 }) {
   const { ready, role: current, roleRef, enter, leave } = useMock();
@@ -69,12 +83,16 @@ function AreaShell({
 
   useEffect(() => {
     if (!ready) return;
+    if (roleRef.current === role) return;
+    if (promote) {
+      enter(role);
+      return;
+    }
     const actual = roleRef.current;
-    if (actual === role) return;
     if (actual === "student") router.replace("/aluno");
     else if (actual === "admin") router.replace("/admin");
     else router.replace("/entrar");
-  }, [ready, current, role, roleRef, router]);
+  }, [ready, current, role, roleRef, router, promote, enter]);
 
   const open = ready && current === role;
 
@@ -90,26 +108,44 @@ function AreaShell({
             Demonstração · {role === "student" ? viewer.name : "Professor"}
           </p>
           <div className="ml-auto flex items-center gap-2">
-            <button
-              type="button"
-              className="text-xs text-court"
-              onClick={() => {
-                enter(switchTo);
-                router.push(switchHref);
-              }}
-            >
-              {switchLabel}
-            </button>
-            <button
-              type="button"
-              className="text-xs text-muted"
-              onClick={() => {
-                leave();
-                router.push("/entrar");
-              }}
-            >
-              Sair
-            </button>
+            {promote ? (
+              <button
+                type="button"
+                className="text-xs text-court"
+                onClick={() => {
+                  enter(switchTo);
+                  router.push(switchHref);
+                }}
+              >
+                {switchLabel}
+              </button>
+            ) : (
+              <Link href={switchHref} className="text-xs text-court">
+                {switchLabel}
+              </Link>
+            )}
+            {signOut === "professor" ? (
+              <form action={logoutProfessor}>
+                <button
+                  type="submit"
+                  className="text-xs text-muted"
+                  onClick={() => leave()}
+                >
+                  Sair
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="text-xs text-muted"
+                onClick={() => {
+                  leave();
+                  router.push("/entrar");
+                }}
+              >
+                Sair
+              </button>
+            )}
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-2" aria-label="Área logada">

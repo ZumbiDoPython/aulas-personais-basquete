@@ -9,8 +9,8 @@ export default function EntrarPage() {
         <p className="text-xs font-semibold tracking-[0.22em] text-court">DEMONSTRAÇÃO</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">Escolha como entrar</h1>
         <p className="mt-4 text-sm leading-6 text-muted">
-          Não há senha nesta prévia. Os dois acessos usam os mesmos dados fictícios,
-          para você ver a contratação pelo lado de quem comprou e pelo lado do professor.
+          A contratante entra na demonstração. O professor entra com usuário e senha
+          para conferir Pix, aulas, alunos e pacotes.
         </p>
         <div className="mt-8">
           <DemoLogin />

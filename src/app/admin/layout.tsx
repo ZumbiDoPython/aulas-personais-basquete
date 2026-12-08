@@ -1,7 +1,15 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/app/shells";
+import { adminCookieName, adminSessionToken } from "@/lib/admin-session";
 
 export const instant = false;
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const jar = await cookies();
+  const token = adminSessionToken();
+  if (!token || jar.get(adminCookieName)?.value !== token) {
+    redirect("/entrar");
+  }
   return <AdminShell>{children}</AdminShell>;
 }
