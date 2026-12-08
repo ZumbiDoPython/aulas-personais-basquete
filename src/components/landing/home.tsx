@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, CalendarClock, QrCode, ShoppingBag } from "lucide-react";
-import { packages, trainingRules } from "@/lib/catalog";
+import { packages as fallbackPackages, trainingRules, type CatalogPackage } from "@/lib/catalog";
 import { formatBrl } from "@/lib/format";
 import { Photo } from "./photo";
 
@@ -60,7 +60,7 @@ const faqs = [
   },
 ];
 
-export function HomePage() {
+export function HomePage({ packages = fallbackPackages }: { packages?: readonly CatalogPackage[] }) {
   return (
     <>
       <section className="px-4 pt-6 md:px-5 md:pt-10">
