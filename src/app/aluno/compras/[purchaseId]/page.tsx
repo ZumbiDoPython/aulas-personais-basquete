@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ReportPaymentForm } from "@/components/aluno/report-payment-form";
 import { formatBrl, formatWhen } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
+
+const paymentLabel: Record<string, string> = {
+  AWAITING_PAYMENT: "Aguardando Pix",
+  PAYMENT_REPORTED: "Em análise",
+  CONFIRMED: "Confirmado",
+  REJECTED: "Rejeitado",
+  CANCELLED: "Cancelado",
+};
 
 export default function Page({ params }: { params: Promise<{ purchaseId: string }> }) {
   return (
@@ -22,7 +31,9 @@ async function PurchaseDetails({ params }: { params: Promise<{ purchaseId: strin
 
   const { data: purchase } = await supabase
     .from("pfb_purchases")
-    .select("id, package_name, price_cents, credit_quantity, created_at, coach_id, pfb_payments(id, status, reported_at)")
+    .select(
+      "id, package_name, price_cents, credit_quantity, created_at, coach_id, pfb_payments(id, status, reported_at, rejection_reason)",
+    )
     .eq("id", purchaseId)
     .eq("buyer_id", user.id)
     .maybeSingle();
@@ -33,10 +44,22 @@ async function PurchaseDetails({ params }: { params: Promise<{ purchaseId: strin
     ? purchase.pfb_payments[0]
     : purchase.pfb_payments;
 
+  if (!payment) notFound();
+
+  const status = payment.status ?? "AWAITING_PAYMENT";
+  const canReport = status === "AWAITING_PAYMENT" || status === "REJECTED";
+
   const { data: settings } = await supabase
     .from("pfb_business_settings")
     .select("pix_holder_name, pix_key_type, pix_key, bank_name, pix_instructions")
     .eq("coach_id", purchase.coach_id)
+    .maybeSingle();
+
+  const { data: receipt } = await supabase
+    .from("pfb_payment_receipts")
+    .select("original_name, uploaded_at")
+    .eq("payment_id", payment.id)
+    .eq("is_current", true)
     .maybeSingle();
 
   return (
@@ -48,7 +71,16 @@ async function PurchaseDetails({ params }: { params: Promise<{ purchaseId: strin
         <h1 className="text-2xl font-semibold tracking-tight">{purchase.package_name}</h1>
         <p className="mt-1 text-sm text-muted">{formatBrl(purchase.price_cents)}</p>
       </header>
-      <p className="text-sm">Status: {payment?.status ?? "AWAITING_PAYMENT"}</p>
+      <span className="inline-flex w-fit rounded-full bg-white/8 px-2.5 py-1 text-xs text-zinc-300">
+        {paymentLabel[status] ?? status}
+      </span>
+      {payment.rejection_reason ? (
+        <section className="rounded-[24px] border border-red-400/30 bg-card p-5">
+          <p className="text-sm font-semibold text-red-300">Pagamento rejeitado</p>
+          <p className="mt-1 text-sm text-muted">{payment.rejection_reason}</p>
+          <p className="mt-2 text-xs text-muted">Você pode enviar outro comprovante.</p>
+        </section>
+      ) : null}
       <section className="rounded-[24px] border border-white/10 bg-card p-5">
         <h2 className="font-semibold">Pix do professor</h2>
         <dl className="mt-3 grid gap-2 text-sm">
@@ -73,10 +105,17 @@ async function PurchaseDetails({ params }: { params: Promise<{ purchaseId: strin
           <p className="mt-3 text-sm text-muted">{settings.pix_instructions}</p>
         ) : null}
         <p className="mt-3 text-xs text-muted">
-          Pedido em {formatWhen(purchase.created_at)}. Depois do Pix, o professor confirma e libera{" "}
+          Pedido em {formatWhen(purchase.created_at)}. Depois da confirmação, entram{" "}
           {purchase.credit_quantity} créditos.
         </p>
       </section>
+      <ReportPaymentForm
+        paymentId={payment.id}
+        purchaseId={purchase.id}
+        canReport={canReport}
+        receiptName={receipt?.original_name}
+        reportedAt={payment.reported_at ? formatWhen(payment.reported_at) : null}
+      />
     </div>
   );
 }
