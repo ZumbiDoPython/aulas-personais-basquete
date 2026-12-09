@@ -86,10 +86,10 @@ async function ContratarDetails({
             Escolher outro pacote
           </Link>
           <Link
-            href="/entrar"
+            href={`/cadastro?pacote=${selected.slug}`}
             className="inline-flex h-12 items-center justify-center rounded-full bg-court px-6 text-sm font-semibold text-court-ink"
           >
-            Falar com o professor
+            Criar conta e contratar
           </Link>
         </div>
       </section>

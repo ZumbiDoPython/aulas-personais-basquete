@@ -1,5 +1,5 @@
-import { NewAgenda } from "@/components/mock/student-agenda";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <NewAgenda />;
+  redirect("/aluno/agenda");
 }

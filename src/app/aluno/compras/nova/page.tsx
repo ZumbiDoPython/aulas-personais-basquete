@@ -1,5 +1,5 @@
-import { NewPurchase } from "@/components/mock/student-purchases";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <NewPurchase />;
+  redirect("/#pacotes");
 }
