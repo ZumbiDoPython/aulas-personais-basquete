@@ -6,11 +6,11 @@ export default function EntrarPage() {
   return (
     <SiteFrame>
       <section className="mx-auto flex max-w-lg flex-col px-5 py-14">
-        <p className="text-xs font-semibold tracking-[0.22em] text-court">DEMONSTRAÇÃO</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight">Escolha como entrar</h1>
+        <p className="text-xs font-semibold tracking-[0.22em] text-court">ACESSO</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight">Entrar</h1>
         <p className="mt-4 text-sm leading-6 text-muted">
-          A contratante entra na demonstração. O professor entra com usuário e senha
-          para conferir Pix, aulas, alunos e pacotes.
+          Área do professor para conferir Pix, aulas, alunos e pacotes. O acesso do aluno
+          contratante entra em seguida.
         </p>
         <div className="mt-8">
           <DemoLogin />

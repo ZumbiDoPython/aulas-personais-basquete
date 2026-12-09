@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFrame } from "@/components/landing/site-chrome";
-import { DemoContinue } from "@/components/mock/demo-login";
 import { getPackage, packages, trainingRules } from "@/lib/catalog";
 import { formatBrl } from "@/lib/format";
 
@@ -69,8 +68,8 @@ async function ContratarDetails({
         <div className="rounded-[24px] border border-white/10 p-6">
           <h2 className="text-lg font-semibold">Pagamento via Pix</h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Continue como Marina para ver a chave Pix de demonstração, informar o
-            pagamento e acompanhar a carteira. Nada disso cobra dinheiro real.
+            Depois da contratação, o pagamento é feito por Pix. Os créditos só
+            entram quando o professor confirma o recebimento.
           </p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-muted">
             <li>A compra fica pendente.</li>
@@ -86,7 +85,12 @@ async function ContratarDetails({
           >
             Escolher outro pacote
           </Link>
-          <DemoContinue slug={selected.slug} />
+          <Link
+            href="/entrar"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-court px-6 text-sm font-semibold text-court-ink"
+          >
+            Falar com o professor
+          </Link>
         </div>
       </section>
   );

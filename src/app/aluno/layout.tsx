@@ -1,7 +1,8 @@
-import { StudentShell } from "@/components/app/shells";
+import { redirect } from "next/navigation";
 
 export const instant = false;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <StudentShell>{children}</StudentShell>;
+  void children;
+  redirect("/entrar");
 }

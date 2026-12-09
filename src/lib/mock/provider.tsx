@@ -21,7 +21,7 @@ import type {
   WalletStatus,
 } from "./types";
 
-const storageKey = "pfb-mock-v1";
+const storageKey = "pfb-mock-v2";
 
 type BookingInput = {
   walletId: string;
