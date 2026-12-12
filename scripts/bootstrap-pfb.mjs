@@ -120,7 +120,7 @@ const coachId = coach.rows[0].id;
 await client.query(
   `
   insert into public.pfb_business_settings (coach_id, pix_holder_name, pix_key_type, pix_key, bank_name, pix_instructions)
-  values ($1, 'Personal Flex Basquete', 'EMAIL', $2, 'Banco demonstração', 'Pagamento via Pix. O crédito só libera depois da confirmação.')
+  values ($1, 'Raul Silveira Junior', 'PHONE', '61991788947', 'Nubank', 'Faça o Pix e depois informe o pagamento nesta tela.')
   on conflict (coach_id) do update
     set pix_holder_name = excluded.pix_holder_name,
         pix_key_type = excluded.pix_key_type,
@@ -128,7 +128,7 @@ await client.query(
         bank_name = excluded.bank_name,
         pix_instructions = excluded.pix_instructions
   `,
-  [coachId, email],
+  [coachId],
 );
 
 const packages = [

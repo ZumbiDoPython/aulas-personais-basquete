@@ -3,7 +3,16 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ReportPaymentForm } from "@/components/aluno/report-payment-form";
 import { formatBrl, formatWhen } from "@/lib/format";
+import { formatPhoneDisplay } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
+
+const pixTypeLabel: Record<string, string> = {
+  CPF: "CPF",
+  CNPJ: "CNPJ",
+  EMAIL: "E-mail",
+  PHONE: "Telefone",
+  RANDOM: "Chave aleatória",
+};
 
 const paymentLabel: Record<string, string> = {
   AWAITING_PAYMENT: "Aguardando Pix",
@@ -90,11 +99,17 @@ async function PurchaseDetails({ params }: { params: Promise<{ purchaseId: strin
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Tipo</dt>
-            <dd>{settings?.pix_key_type || "—"}</dd>
+            <dd>{settings?.pix_key_type ? pixTypeLabel[settings.pix_key_type] ?? settings.pix_key_type : "—"}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Chave</dt>
-            <dd className="break-all">{settings?.pix_key || "—"}</dd>
+            <dd className="break-all">
+              {settings?.pix_key
+                ? settings.pix_key_type === "PHONE"
+                  ? formatPhoneDisplay(settings.pix_key)
+                  : settings.pix_key
+                : "—"}
+            </dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Banco</dt>
