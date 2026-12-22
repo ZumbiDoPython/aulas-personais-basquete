@@ -10,7 +10,7 @@ export default async function Page() {
 
   const { data: wallets } = await supabase
     .from("pfb_package_wallets")
-    .select("id, modality, available_credits, reserved_credits, consumed_credits, total_credits, valid_until, status, pfb_packages(name)")
+    .select("id, modality, available_credits, reserved_credits, consumed_credits, total_credits, valid_until, status")
     .eq("buyer_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -21,15 +21,16 @@ export default async function Page() {
         <p className="mt-1 text-sm text-muted">Cada compra gera a própria carteira.</p>
       </header>
       {(wallets ?? []).map((wallet) => {
-        const pack = Array.isArray(wallet.pfb_packages) ? wallet.pfb_packages[0] : wallet.pfb_packages;
+        const modalityLabel =
+          wallet.modality === "DUO" ? "Dupla" : wallet.modality === "TRIO" ? "Trio" : "Individual";
         return (
           <section key={wallet.id} className="rounded-[24px] border border-white/10 bg-card p-5">
-            <h2 className="font-semibold">{pack?.name ?? wallet.modality}</h2>
+            <h2 className="font-semibold">Pacote {modalityLabel}</h2>
             <p className="mt-2 text-sm text-muted">
               {wallet.available_credits} livres · {wallet.reserved_credits} reservados · {wallet.consumed_credits} usados
             </p>
             <p className="mt-1 text-xs text-muted">
-              Validade {formatDate(wallet.valid_until)} · {wallet.status}
+              Validade {formatDate(String(wallet.valid_until).slice(0, 10))} · {wallet.status}
             </p>
           </section>
         );
