@@ -28,6 +28,12 @@ export default async function Page() {
       <header>
         <h1 className="text-2xl font-semibold tracking-tight">Compras</h1>
         <p className="mt-1 text-sm text-muted">O crédito só aparece depois da confirmação do Pix.</p>
+        <Link
+          href="/aluno/compras/nova"
+          className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-court px-5 text-sm font-semibold text-court-ink"
+        >
+          Nova compra
+        </Link>
       </header>
       {(purchases ?? []).map((purchase) => {
         const payment = Array.isArray(purchase.pfb_payments)

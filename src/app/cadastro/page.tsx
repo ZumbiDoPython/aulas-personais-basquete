@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFrame } from "@/components/landing/site-chrome";
 import { CadastroForm } from "@/components/auth/cadastro-form";
 import { getPackage } from "@/lib/catalog";
+import { getStudentSession } from "@/lib/session";
 
 export default function CadastroPage({
   searchParams,
@@ -24,6 +26,12 @@ async function CadastroContent({
   searchParams: Promise<{ pacote?: string }>;
 }) {
   const { pacote } = await searchParams;
+  const session = await getStudentSession();
+  if (session?.isAdmin) redirect("/admin");
+  if (session) {
+    const selected = pacote ? getPackage(pacote) : undefined;
+    redirect(selected ? `/aluno/compras/nova?pacote=${selected.slug}` : "/aluno/compras/nova");
+  }
   const selected = pacote ? getPackage(pacote) : undefined;
 
   return (

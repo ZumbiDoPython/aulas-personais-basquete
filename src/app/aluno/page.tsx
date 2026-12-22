@@ -2,6 +2,14 @@ import Link from "next/link";
 import { formatBrl } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
+const paymentLabel: Record<string, string> = {
+  AWAITING_PAYMENT: "Aguardando Pix",
+  PAYMENT_REPORTED: "Em análise",
+  CONFIRMED: "Confirmado",
+  REJECTED: "Rejeitado",
+  CANCELLED: "Cancelado",
+};
+
 export default async function Page() {
   const supabase = await createClient();
   const {
@@ -50,7 +58,7 @@ export default async function Page() {
                 <span>
                   {purchase.package_name} · {formatBrl(purchase.price_cents)}
                 </span>
-                <span className="text-muted">{payment?.status ?? "—"}</span>
+                <span className="text-muted">{paymentLabel[payment?.status ?? ""] ?? payment?.status ?? "—"}</span>
               </Link>
             );
           })}
@@ -61,7 +69,7 @@ export default async function Page() {
       </section>
 
       <Link
-        href="/#pacotes"
+        href="/aluno/compras/nova"
         className="inline-flex h-12 items-center justify-center rounded-full bg-court px-5 text-sm font-semibold text-court-ink"
       >
         Contratar pacote

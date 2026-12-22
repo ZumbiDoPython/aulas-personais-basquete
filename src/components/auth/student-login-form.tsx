@@ -9,6 +9,7 @@ export function StudentLoginForm({ packageSlug }: { packageSlug?: string }) {
 
   return (
     <form action={action} className="grid gap-3 rounded-[24px] border border-white/10 bg-card p-5">
+      {packageSlug ? <input type="hidden" name="packageSlug" value={packageSlug} /> : null}
       <p className="text-xs font-semibold tracking-[0.16em] text-court">ALUNO</p>
       <p className="text-xl font-semibold">Entrar na sua conta</p>
       <label className="grid gap-2 text-sm">

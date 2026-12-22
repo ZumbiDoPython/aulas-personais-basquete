@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFrame } from "@/components/landing/site-chrome";
 import { StudentLoginForm } from "@/components/auth/student-login-form";
 import { DemoLogin } from "@/components/mock/demo-login";
+import { getPackage } from "@/lib/catalog";
+import { getStudentSession } from "@/lib/session";
 
 export default function EntrarPage({
   searchParams,
@@ -24,6 +27,12 @@ async function EntrarContent({
   searchParams: Promise<{ pacote?: string }>;
 }) {
   const { pacote } = await searchParams;
+  const session = await getStudentSession();
+  if (session?.isAdmin) redirect("/admin");
+  if (session) {
+    const selected = pacote ? getPackage(pacote) : undefined;
+    redirect(selected ? `/aluno/compras/nova?pacote=${selected.slug}` : "/aluno");
+  }
 
   return (
     <section className="mx-auto flex max-w-lg flex-col px-5 py-14">

@@ -29,6 +29,12 @@ const slugByModality = {
   TRIO: "trio",
 } as const;
 
+const summaryByModality = {
+  INDIVIDUAL: "individuais",
+  DUO: "em dupla",
+  TRIO: "em trio",
+} as const;
+
 export const packages = [
   {
     slug: "individual",
@@ -95,7 +101,7 @@ export function mapPublicPackages(
       people,
       priceCents: row.price_cents,
       credits: row.credit_quantity,
-      summary: `${row.credit_quantity} créditos de aulas ${modality.toLowerCase()}.`,
+      summary: `${row.credit_quantity} créditos de aulas ${summaryByModality[row.modality]}.`,
     };
   });
 }

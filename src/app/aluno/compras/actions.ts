@@ -1,11 +1,55 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getPackage } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/server";
 
 export type ReportPaymentState = { error?: string; ok?: boolean } | null;
 
 const allowedMime = new Set(["application/pdf", "image/jpeg", "image/png"]);
+
+const slugToModality = {
+  individual: "INDIVIDUAL",
+  dupla: "DUO",
+  trio: "TRIO",
+} as const;
+
+export async function startPurchase(formData: FormData) {
+  const slug = String(formData.get("slug") ?? "").trim();
+  const selected = getPackage(slug);
+  if (!selected) redirect("/aluno/compras/nova");
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/cadastro?pacote=${selected.slug}`);
+
+  const { data: isAdmin } = await supabase.rpc("pfb_is_admin");
+  if (isAdmin) redirect("/admin");
+
+  const modality = slugToModality[selected.slug];
+  const { data: pack } = await supabase
+    .from("pfb_packages_public")
+    .select("id")
+    .eq("modality", modality)
+    .order("sort_order", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (!pack) redirect("/aluno/compras/nova");
+
+  const { data: purchaseId, error } = await supabase.rpc("pfb_create_purchase", {
+    p_package_id: pack.id,
+  });
+
+  if (error || !purchaseId) {
+    redirect("/aluno/compras/nova?erro=1");
+  }
+
+  redirect(`/aluno/compras/${purchaseId}`);
+}
 
 export async function reportPayment(
   _state: ReportPaymentState,
